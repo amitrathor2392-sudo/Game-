@@ -1,1 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game by Prateek</title>
+    <style>      
+      #food {
+        --food-x: 5;
+        --food-y: 6;
 
+        grid-column-start: var(--food-x);
+        grid-row-start: var(--food-y);
+        color: red;
+        font-size: 20px;
+        text-align: center;
+        font-weight: bold;
+        display: none;
+        }
+
+
+      
+
+      body {
+            margin: 0;
+            height: 100vh;
+            background-color: black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .profile {
+            width: 300px;
+            height: 300px;
+            border-radius: 0%;
+            object-fit: cover;
+            border: 2px solid white;
+        }
+
+        .title-box {
+            background-color: #1a3acb;
+            color: white;
+            padding: 10px 25px;
+            border: 2px solid white;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+      .box {      
+            display: none;
+            width: 320px;
+            height: 320px;
+            border: 2px solid blue;
+            background-color: #82e260;
+            background-image: 
+                linear-gradient(45deg, #6bc748 25%, transparent 25%), 
+                linear-gradient(-45deg, #6bc748 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, #6bc748 75%), 
+                linear-gradient(-45deg, transparent 75%, #6bc748 75%);
+            background-size: 40px 40px;
+            background-position: 0 0, 0 20px, 20px -20px, -20px 0px;
+            position: relative;
+            
+            grid-template-columns: repeat(16, 20px);
+            grid-template-rows: repeat(16, 20px);
+            overflow: hidden;
+        }        
+
+      /* यहाँ CSS में फोटो सेट कर दी है ताकि JS डिब्बा बनाते ही फोटो आ जाए */
+      .head {
+        width: 20px;
+        height: 20px;
+        background-image: url('snake head.png');
+        background-size: cover;
+      }
+       
+        
+       
+      .bod {
+        width: 20px;
+        height: 20px;
+        background-image: url('IMG_20260922_165338.png');
+        background-size: cover;
+      }
+
+      .back {
+        width: 20px;
+        height: 20px;
+        background-image: url('IMG_20260922_165855.png');
+        background-size: cover;
+        
+      }
+
+      .bottom-panel {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .ctrl-btn {
+            background-color: #1a3acb;
+            color: white;
+            border: 2px solid white;
+            padding: 12px 18px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>    
+    <img src="1790695020203.png" class="profile">     
+    <div class="box"></div>
+    <div id ="food" class="food">🍎</div>
+    <div class="bottom-panel">
+    <div class="control-group">       
+         <button class="ctrl-btn">◀</button> 
+         <button class="ctrl-btn">▶</button>
+        </div>
+        <div class="title-box">START Game</div>
+     </div>
+
+    <script>
+      let speed = 5;
+      let lastPaintTime = 0;
+      let inputDir = {x: 0, y: 0};
+      let food = {x:5,y:6}      
+      const foodEl = document.getElementById("food");
+
+      function setFoodPos() {
+      foodEl.style.setProperty("--food-x", food.x);
+      foodEl.style.setProperty("--food-y", food.y);
+      };
+          document.addEventListener("click", function() {
+          document.querySelector(".title-box").innerText = "GAME play";
+          document.querySelector(".profile").style.display = "none";
+          document.querySelector(".box").style.display = "grid";
+          document.querySelector(".food").style.display = "grid";
+      }); 
+
+      let snakeArr = [
+          {x: 9, y: 8}, 
+          {x: 9, y: 9}, 
+          {x: 9, y: 10}  
+      ];
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      document.addEventListener('touchstart', e => {
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+      });
+
+      document.addEventListener('touchend', e => {
+          let touchEndX = e.changedTouches[0].clientX;
+          let touchEndY = e.changedTouches[0].clientY;
+
+          let diffX = touchEndX - touchStartX;
+          let diffY = touchEndY - touchStartY;
+
+          if (Math.abs(diffX) > Math.abs(diffY)) {
+              if (diffX > 0) {
+                  inputDir = {x: 1, y: 0};  
+              } else {
+                  inputDir = {x: -1, y: 0}; 
+              }
+          } else {
+              if (diffY > 0) {
+                  inputDir = {x: 0, y: 1};  
+              } else {
+                  inputDir = {x: 0, y: -1}; 
+              }
+          }
+      });
+           function main (ctime) {
+          window.requestAnimationFrame(main);    
+          if ((ctime - lastPaintTime) / 1000 < 1 / speed) {
+              return;
+          }
+          
+          for (let i = snakeArr.length - 2; i >= 0; i--) {
+              snakeArr[i + 1] = { ...snakeArr[i] };
+          }
+          snakeArr[0].x += inputDir.x;
+          snakeArr[0].y += inputDir.y;
+             
+          if (snakeArr[0].x < 1 || snakeArr[0].x > 16 || snakeArr[0].y < 1 || snakeArr[0].y > 16) {
+          resetGame();
+          return;
+          }
+          let box = document.querySelector(".box");
+          lastPaintTime = ctime;
+          box.innerHTML = "";
+             
+          
+
+          snakeArr.forEach((e, index) => {
+              let snakeElement = document.createElement('div');
+              snakeElement.style.gridRowStart = e.y;
+              snakeElement.style.gridColumnStart = e.x;
+            
+              if (index === 0) {snakeElement.classList.add('head'); } 
+                
+              else if (index === snakeArr.length - 1) {snakeElement.classList.add('back');  } 
+              
+              else {snakeElement.classList.add('bod'); }
+          
+              if (index === 0) {
+                  snakeElement.classList.add('head');
+                  if (inputDir.x === 1){ snakeElement.style.transform = 'rotate(0deg)' }
+                  else if (inputDir.x === -1){ snakeElement.style.transform = 'rotate(180deg)' }
+                  else if (inputDir.y === -1){ snakeElement.style.transform = 'rotate(-90deg)' }
+                  else if (inputDir.y === 1){ snakeElement.style.transform = 'rotate(90deg)' }
+              }
+              
+
+              if (index > 0 && index < snakeArr.length - 1) {
+                  snakeElement.classList.add('bod');
+                  let prev = snakeArr[index - 1];
+                  if (prev.y !== e.y) { snakeElement.style.transform = 'rotate(90deg)' }
+                  else { snakeElement.style.transform = 'rotate(0deg)'}
+              }
+              if ( index === snakeArr.length -1) {
+              snakeElement.classList.add('back');
+              if (inputDir.x === 1){ snakeElement.style.transform = 'rotate(-90deg)' }
+              else if (inputDir.x === -1){ snakeElement.style.transform = 'rotate(90deg)' }
+              else if (inputDir.y === -1){ snakeElement.style.transform = 'rotate(180deg)' }
+              else if (inputDir.y === 1){ snakeElement.style.transform = 'rotate(0deg)' }
+             }
+              box.appendChild(snakeElement);
+          });
+            FoodAte();
+            box.appendChild(foodEl);
+          function FoodAte() {
+          let c = snakeArr[0].x;
+          let d = snakeArr[0].y;
+
+          let a = food.x;
+          let b = food.y;
+
+         if (c === a && d === b) {
+           let e = Math.floor(Math.random() * 13) + 2;
+           let f = Math.floor(Math.random() * 13) + 2;
+           
+           food.x = e
+           food.y = f
+           setFoodPos()
+           increcelength ()
+          }
+      }
+     function increcelength () {
+        let last = snakeArr[snakeArr.length - 1];
+        snakeArr.splice(snakeArr.length - 1, 0, { x: last.x, y: last.y });
+     
+      }
+             
+           };
+      function resetGame() {
+              inputDir = {x: 0, y: 0};
+              snakeArr = [
+              {x: 9, y: 8},
+              {x: 9, y: 9},
+              {x: 9, y: 10}
+              ];
+              document.querySelector(".title-box").innerText = "START Game";
+              document.querySelector(".profile").style.display = "block";
+              document.querySelector(".box").style.display = "none";
+              document.querySelector(".food").style.display = "none";
+      };
+       
+     
+      window.requestAnimationFrame(main);
+    </script>
+</body>
+</html>
